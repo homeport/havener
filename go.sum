@@ -91,8 +91,8 @@ github.com/gonvenience/wait v1.0.6 h1:YjgLONffAfR1HxdiGhey4t7os6+tKyHMD3WJsiuYcK
 github.com/gonvenience/wait v1.0.6/go.mod h1:4WPsmMAzjxCApXrhqnNmn/JuRr3UkOFCvWLjj+iyhK8=
 github.com/google/btree v1.1.3 h1:CVpQJjYgC4VbzxeGVHfvZrv1ctoYCAI8vbl07Fcxlyg=
 github.com/google/btree v1.1.3/go.mod h1:qOPhT0dTNdNzV6Z/lhRX0YXUafgPLFUh+gZMl761Gm4=
-github.com/google/gnostic-models v0.6.9 h1:MU/8wDLif2qCXZmzncUQ/BOfxWfthHi63KqpoNbWqVw=
-github.com/google/gnostic-models v0.6.9/go.mod h1:CiWsm0s6BSQd1hRn8/QmxqB6BesYcbSZxsz9b0KuDBw=
+github.com/google/gnostic-models v0.7.2 h1:ILU6X37eefE24x9rpr+XSNvj9NSkBWufN+6dcD7W1bA=
+github.com/google/gnostic-models v0.7.2/go.mod h1:KfMCEtjREIb+k51nbQ3MOWQJDxV09WOO69LCNYUvrKc=
 github.com/google/go-cmp v0.5.9/go.mod h1:17dUlkBOakJ0+DkrSSNjCkIjxS6bF9zb3elmeNGIjoY=
 github.com/google/go-cmp v0.7.0 h1:wk8382ETsv4JYUZwIsn6YpYiWiBsYLSJiTsyBybVuN8=
 github.com/google/go-cmp v0.7.0/go.mod h1:pXiqmnSA92OHEEa9HXL2W4E7lf9JzCmGVUdgjX3N/iU=
