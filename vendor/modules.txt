@@ -38,6 +38,44 @@ github.com/go-errors/errors
 ## explicit; go 1.18
 github.com/go-logr/logr
 github.com/go-logr/logr/funcr
+# github.com/go-openapi/core/json v0.0.3
+## explicit; go 1.25.0
+github.com/go-openapi/core/json/expressions
+github.com/go-openapi/core/json/internal/utf8x
+github.com/go-openapi/core/json/lexers
+github.com/go-openapi/core/json/lexers/default-lexer
+github.com/go-openapi/core/json/lexers/default-lexer/internal/input
+github.com/go-openapi/core/json/lexers/default-lexer/internal/strscan
+github.com/go-openapi/core/json/lexers/default-lexer/internal/swar
+github.com/go-openapi/core/json/lexers/error-codes
+github.com/go-openapi/core/json/lexers/internal/scan
+github.com/go-openapi/core/json/lexers/token
+github.com/go-openapi/core/json/stores/values
+github.com/go-openapi/core/json/types
+# github.com/go-openapi/go-yaml v0.0.5
+## explicit; go 1.26.0
+github.com/go-openapi/go-yaml/ast
+github.com/go-openapi/go-yaml/codec
+github.com/go-openapi/go-yaml/codec/internal/astutils
+github.com/go-openapi/go-yaml/codec/internal/codecutils
+github.com/go-openapi/go-yaml/codec/internal/structfields
+github.com/go-openapi/go-yaml/errors
+github.com/go-openapi/go-yaml/internal/excerpt
+github.com/go-openapi/go-yaml/internal/format
+github.com/go-openapi/go-yaml/internal/limits
+github.com/go-openapi/go-yaml/internal/nocopy
+github.com/go-openapi/go-yaml/internal/parserpool
+github.com/go-openapi/go-yaml/internal/probe
+github.com/go-openapi/go-yaml/internal/scanner
+github.com/go-openapi/go-yaml/internal/scanner/swar
+github.com/go-openapi/go-yaml/internal/tokenarena
+github.com/go-openapi/go-yaml/internal/yamlpath
+github.com/go-openapi/go-yaml/parser
+github.com/go-openapi/go-yaml/parser/internal/arena
+github.com/go-openapi/go-yaml/parser/internal/group
+github.com/go-openapi/go-yaml/parser/internal/key
+github.com/go-openapi/go-yaml/parser/internal/probe
+github.com/go-openapi/go-yaml/token
 # github.com/go-openapi/jsonpointer v1.0.4
 ## explicit; go 1.26.0
 github.com/go-openapi/jsonpointer
@@ -58,13 +96,13 @@ github.com/go-openapi/swag/conv
 # github.com/go-openapi/swag/fileutils v0.30.0
 ## explicit; go 1.26.0
 github.com/go-openapi/swag/fileutils
-# github.com/go-openapi/swag/jsonutils v0.29.3
+# github.com/go-openapi/swag/jsonutils v0.30.0
 ## explicit; go 1.26.0
 github.com/go-openapi/swag/jsonutils
 github.com/go-openapi/swag/jsonutils/adapters
 github.com/go-openapi/swag/jsonutils/adapters/ifaces
 github.com/go-openapi/swag/jsonutils/adapters/stdlib/json
-# github.com/go-openapi/swag/loading v0.29.3
+# github.com/go-openapi/swag/loading v0.30.0
 ## explicit; go 1.26.0
 github.com/go-openapi/swag/loading
 # github.com/go-openapi/swag/mangling v0.30.0
@@ -82,9 +120,10 @@ github.com/go-openapi/swag/stringutils
 # github.com/go-openapi/swag/typeutils v0.30.0
 ## explicit; go 1.26.0
 github.com/go-openapi/swag/typeutils
-# github.com/go-openapi/swag/yamlutils v0.29.3
+# github.com/go-openapi/swag/yamlutils v0.30.0
 ## explicit; go 1.26.0
 github.com/go-openapi/swag/yamlutils
+github.com/go-openapi/swag/yamlutils/internal/legacy
 # github.com/go-task/slim-sprig/v3 v3.0.0
 ## explicit; go 1.20
 github.com/go-task/slim-sprig/v3
