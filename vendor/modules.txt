@@ -73,7 +73,7 @@ github.com/go-openapi/swag/mangling
 # github.com/go-openapi/swag/netutils v0.30.0
 ## explicit; go 1.26.0
 github.com/go-openapi/swag/netutils
-# github.com/go-openapi/swag/pools v0.30.0
+# github.com/go-openapi/swag/pools v0.30.1
 ## explicit; go 1.26.0
 github.com/go-openapi/swag/pools
 # github.com/go-openapi/swag/stringutils v0.30.0
