@@ -57,8 +57,8 @@ github.com/go-openapi/swag/jsonutils/fixtures_test v0.31.0 h1:hMIzBDv5lhG6WCHp0w
 github.com/go-openapi/swag/jsonutils/fixtures_test v0.31.0/go.mod h1:6QOGug+y0WejiuW2nTPmDZgNYH+uMkXVIMTypQZJkPw=
 github.com/go-openapi/swag/loading v0.29.3 h1:vQR/DlDXYSTacBh7sDLX8GGKLa34K9XP0ZnIf4znzqg=
 github.com/go-openapi/swag/loading v0.29.3/go.mod h1:UTHC1ElgJgd6hyDWLKsQQQ+ctOpbGou9Li0bU6YXWOA=
-github.com/go-openapi/swag/mangling v0.30.1 h1:vkes9Di1cHdNVv+WoMSXoPXysck5LVAyzBA8+FGPD74=
-github.com/go-openapi/swag/mangling v0.30.1/go.mod h1:bYI7uTKciJOhmEL2LfL0bTtM9Ta/8xuHm1VfqGwTiX0=
+github.com/go-openapi/swag/mangling v0.31.0 h1:gSLd0HRDJVdKWsy2I50DF4MoII9WIQvR6Xb6YDcGfns=
+github.com/go-openapi/swag/mangling v0.31.0/go.mod h1:bYI7uTKciJOhmEL2LfL0bTtM9Ta/8xuHm1VfqGwTiX0=
 github.com/go-openapi/swag/netutils v0.31.0 h1:b4/1+n2Air+Lp9WKFQNbYbrUKxKa6UFukCDtwqRcxkA=
 github.com/go-openapi/swag/netutils v0.31.0/go.mod h1:FkStaATLxWhl0E9PbAm/oIdw/k2H93+Z8UcByO55htQ=
 github.com/go-openapi/swag/pools v0.31.0 h1:IFWLxMVNZaaqPaZ+hBOFqoGncjVThdssBQ1KMl7cVPc=
