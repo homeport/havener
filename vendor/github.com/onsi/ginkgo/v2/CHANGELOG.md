@@ -6,6 +6,18 @@
 
 ### Maintenance
 
+## 2.40.3
+
+### Fixes
+- `ginkgo generate --tags` accepts the comma-separated list its help describes: `--tags e2e,!unit` writes `//go:build e2e && !unit`.  Thanks @Mohanad49! (#1726, #1728)
+- `ginkgo labels` also lists the labels of tests in `package foo` when the folder has a `package foo_test`.  Thanks @Mohanad49! (#1727, #1729)
+
+## 2.40.2
+
+### Fixes
+- The TeamCity report closes a suite that has labels or version constraints under the same name it was opened with.  Thanks @Mohanad49! (#1722, #1723)
+- `ginkgo generate` removes `.go` and `_test` only from the end of the name it is given, so `load_tester.go` gets `load_tester_test.go` rather than `load_test.go`.  Thanks @Mohanad49! (#1724, #1725)
+
 ## 2.40.1
 
 ### Fixes
