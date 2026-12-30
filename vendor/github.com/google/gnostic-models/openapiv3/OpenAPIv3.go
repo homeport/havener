@@ -21,7 +21,7 @@ import (
 	"regexp"
 	"strings"
 
-	"gopkg.in/yaml.v3"
+	yaml "go.yaml.in/yaml/v3"
 
 	"github.com/google/gnostic-models/compiler"
 )
@@ -60,7 +60,7 @@ func NewAdditionalPropertiesItem(in *yaml.Node, context *compiler.Context) (*Add
 		// since the oneof matched one of its possibilities, discard any matching errors
 		errors = make([]error, 0)
 	} else {
-		message := fmt.Sprintf("contains an invalid AdditionalPropertiesItem")
+		message := "contains an invalid AdditionalPropertiesItem"
 		err := compiler.NewError(context, message)
 		errors = []error{err}
 	}
@@ -83,10 +83,9 @@ func NewAnyOrExpression(in *yaml.Node, context *compiler.Context) (*AnyOrExpress
 	matched := false
 	// Any any = 1;
 	{
-		m, ok := compiler.UnpackMap(in)
-		if ok {
+		if in != nil {
 			// errors might be ok here, they mean we just don't have the right subtype
-			t, matchingError := NewAny(m, compiler.NewContext("any", m, context))
+			t, matchingError := NewAny(in, compiler.NewContext("any", in, context))
 			if matchingError == nil {
 				x.Oneof = &AnyOrExpression_Any{Any: t}
 				matched = true
@@ -113,7 +112,7 @@ func NewAnyOrExpression(in *yaml.Node, context *compiler.Context) (*AnyOrExpress
 		// since the oneof matched one of its possibilities, discard any matching errors
 		errors = make([]error, 0)
 	} else {
-		message := fmt.Sprintf("contains an invalid AnyOrExpression")
+		message := "contains an invalid AnyOrExpression"
 		err := compiler.NewError(context, message)
 		errors = []error{err}
 	}
@@ -227,7 +226,7 @@ func NewCallbackOrReference(in *yaml.Node, context *compiler.Context) (*Callback
 		// since the oneof matched one of its possibilities, discard any matching errors
 		errors = make([]error, 0)
 	} else {
-		message := fmt.Sprintf("contains an invalid CallbackOrReference")
+		message := "contains an invalid CallbackOrReference"
 		err := compiler.NewError(context, message)
 		errors = []error{err}
 	}
@@ -979,7 +978,7 @@ func NewExampleOrReference(in *yaml.Node, context *compiler.Context) (*ExampleOr
 		// since the oneof matched one of its possibilities, discard any matching errors
 		errors = make([]error, 0)
 	} else {
-		message := fmt.Sprintf("contains an invalid ExampleOrReference")
+		message := "contains an invalid ExampleOrReference"
 		err := compiler.NewError(context, message)
 		errors = []error{err}
 	}
@@ -1320,7 +1319,7 @@ func NewHeaderOrReference(in *yaml.Node, context *compiler.Context) (*HeaderOrRe
 		// since the oneof matched one of its possibilities, discard any matching errors
 		errors = make([]error, 0)
 	} else {
-		message := fmt.Sprintf("contains an invalid HeaderOrReference")
+		message := "contains an invalid HeaderOrReference"
 		err := compiler.NewError(context, message)
 		errors = []error{err}
 	}
@@ -1481,6 +1480,10 @@ func NewInfo(in *yaml.Node, context *compiler.Context) (*Info, error) {
 func NewItemsItem(in *yaml.Node, context *compiler.Context) (*ItemsItem, error) {
 	errors := make([]error, 0)
 	x := &ItemsItem{}
+	if in != nil && in.Kind == yaml.SequenceNode {
+		x.SchemaOrReference = []*SchemaOrReference{{Oneof: &SchemaOrReference_Schema{Schema: &Schema{}}}}
+		return x, nil
+	}
 	m, ok := compiler.UnpackMap(in)
 	if !ok {
 		message := fmt.Sprintf("has unexpected value for item array: %+v (%T)", in, in)
@@ -1713,7 +1716,7 @@ func NewLinkOrReference(in *yaml.Node, context *compiler.Context) (*LinkOrRefere
 		// since the oneof matched one of its possibilities, discard any matching errors
 		errors = make([]error, 0)
 	} else {
-		message := fmt.Sprintf("contains an invalid LinkOrReference")
+		message := "contains an invalid LinkOrReference"
 		err := compiler.NewError(context, message)
 		errors = []error{err}
 	}
@@ -3090,7 +3093,7 @@ func NewParameterOrReference(in *yaml.Node, context *compiler.Context) (*Paramet
 		// since the oneof matched one of its possibilities, discard any matching errors
 		errors = make([]error, 0)
 	} else {
-		message := fmt.Sprintf("contains an invalid ParameterOrReference")
+		message := "contains an invalid ParameterOrReference"
 		err := compiler.NewError(context, message)
 		errors = []error{err}
 	}
@@ -3606,7 +3609,7 @@ func NewRequestBodyOrReference(in *yaml.Node, context *compiler.Context) (*Reque
 		// since the oneof matched one of its possibilities, discard any matching errors
 		errors = make([]error, 0)
 	} else {
-		message := fmt.Sprintf("contains an invalid RequestBodyOrReference")
+		message := "contains an invalid RequestBodyOrReference"
 		err := compiler.NewError(context, message)
 		errors = []error{err}
 	}
@@ -3743,7 +3746,7 @@ func NewResponseOrReference(in *yaml.Node, context *compiler.Context) (*Response
 		// since the oneof matched one of its possibilities, discard any matching errors
 		errors = make([]error, 0)
 	} else {
-		message := fmt.Sprintf("contains an invalid ResponseOrReference")
+		message := "contains an invalid ResponseOrReference"
 		err := compiler.NewError(context, message)
 		errors = []error{err}
 	}
@@ -4310,7 +4313,7 @@ func NewSchemaOrReference(in *yaml.Node, context *compiler.Context) (*SchemaOrRe
 		// since the oneof matched one of its possibilities, discard any matching errors
 		errors = make([]error, 0)
 	} else {
-		message := fmt.Sprintf("contains an invalid SchemaOrReference")
+		message := "contains an invalid SchemaOrReference"
 		err := compiler.NewError(context, message)
 		errors = []error{err}
 	}
@@ -4543,7 +4546,7 @@ func NewSecuritySchemeOrReference(in *yaml.Node, context *compiler.Context) (*Se
 		// since the oneof matched one of its possibilities, discard any matching errors
 		errors = make([]error, 0)
 	} else {
-		message := fmt.Sprintf("contains an invalid SecuritySchemeOrReference")
+		message := "contains an invalid SecuritySchemeOrReference"
 		err := compiler.NewError(context, message)
 		errors = []error{err}
 	}
@@ -5075,10 +5078,14 @@ func (m *AnyOrExpression) ResolveReferences(root string) (*yaml.Node, error) {
 
 // ResolveReferences resolves references found inside Callback objects.
 func (m *Callback) ResolveReferences(root string) (*yaml.Node, error) {
+	return m.resolveReferences(root, newRefState())
+}
+
+func (m *Callback) resolveReferences(root string, state *refState) (*yaml.Node, error) {
 	errors := make([]error, 0)
 	for _, item := range m.Path {
 		if item != nil {
-			_, err := item.ResolveReferences(root)
+			_, err := item.resolveReferences(root, state)
 			if err != nil {
 				errors = append(errors, err)
 			}
@@ -5097,11 +5104,15 @@ func (m *Callback) ResolveReferences(root string) (*yaml.Node, error) {
 
 // ResolveReferences resolves references found inside CallbackOrReference objects.
 func (m *CallbackOrReference) ResolveReferences(root string) (*yaml.Node, error) {
+	return m.resolveReferences(root, newRefState())
+}
+
+func (m *CallbackOrReference) resolveReferences(root string, state *refState) (*yaml.Node, error) {
 	errors := make([]error, 0)
 	{
 		p, ok := m.Oneof.(*CallbackOrReference_Callback)
 		if ok {
-			_, err := p.Callback.ResolveReferences(root)
+			_, err := p.Callback.resolveReferences(root, state)
 			if err != nil {
 				return nil, err
 			}
@@ -5110,7 +5121,7 @@ func (m *CallbackOrReference) ResolveReferences(root string) (*yaml.Node, error)
 	{
 		p, ok := m.Oneof.(*CallbackOrReference_Reference)
 		if ok {
-			_, err := p.Reference.ResolveReferences(root)
+			_, err := p.Reference.resolveReferences(root, state)
 			if err != nil {
 				return nil, err
 			}
@@ -5121,10 +5132,14 @@ func (m *CallbackOrReference) ResolveReferences(root string) (*yaml.Node, error)
 
 // ResolveReferences resolves references found inside CallbacksOrReferences objects.
 func (m *CallbacksOrReferences) ResolveReferences(root string) (*yaml.Node, error) {
+	return m.resolveReferences(root, newRefState())
+}
+
+func (m *CallbacksOrReferences) resolveReferences(root string, state *refState) (*yaml.Node, error) {
 	errors := make([]error, 0)
 	for _, item := range m.AdditionalProperties {
 		if item != nil {
-			_, err := item.ResolveReferences(root)
+			_, err := item.resolveReferences(root, state)
 			if err != nil {
 				errors = append(errors, err)
 			}
@@ -5689,9 +5704,13 @@ func (m *NamedAny) ResolveReferences(root string) (*yaml.Node, error) {
 
 // ResolveReferences resolves references found inside NamedCallbackOrReference objects.
 func (m *NamedCallbackOrReference) ResolveReferences(root string) (*yaml.Node, error) {
+	return m.resolveReferences(root, newRefState())
+}
+
+func (m *NamedCallbackOrReference) resolveReferences(root string, state *refState) (*yaml.Node, error) {
 	errors := make([]error, 0)
 	if m.Value != nil {
-		_, err := m.Value.ResolveReferences(root)
+		_, err := m.Value.resolveReferences(root, state)
 		if err != nil {
 			errors = append(errors, err)
 		}
@@ -5773,9 +5792,13 @@ func (m *NamedParameterOrReference) ResolveReferences(root string) (*yaml.Node, 
 
 // ResolveReferences resolves references found inside NamedPathItem objects.
 func (m *NamedPathItem) ResolveReferences(root string) (*yaml.Node, error) {
+	return m.resolveReferences(root, newRefState())
+}
+
+func (m *NamedPathItem) resolveReferences(root string, state *refState) (*yaml.Node, error) {
 	errors := make([]error, 0)
 	if m.Value != nil {
-		_, err := m.Value.ResolveReferences(root)
+		_, err := m.Value.resolveReferences(root, state)
 		if err != nil {
 			errors = append(errors, err)
 		}
@@ -5935,6 +5958,10 @@ func (m *Object) ResolveReferences(root string) (*yaml.Node, error) {
 
 // ResolveReferences resolves references found inside Operation objects.
 func (m *Operation) ResolveReferences(root string) (*yaml.Node, error) {
+	return m.resolveReferences(root, newRefState())
+}
+
+func (m *Operation) resolveReferences(root string, state *refState) (*yaml.Node, error) {
 	errors := make([]error, 0)
 	if m.ExternalDocs != nil {
 		_, err := m.ExternalDocs.ResolveReferences(root)
@@ -5963,7 +5990,7 @@ func (m *Operation) ResolveReferences(root string) (*yaml.Node, error) {
 		}
 	}
 	if m.Callbacks != nil {
-		_, err := m.Callbacks.ResolveReferences(root)
+		_, err := m.Callbacks.resolveReferences(root, state)
 		if err != nil {
 			errors = append(errors, err)
 		}
@@ -6073,8 +6100,22 @@ func (m *ParametersOrReferences) ResolveReferences(root string) (*yaml.Node, err
 
 // ResolveReferences resolves references found inside PathItem objects.
 func (m *PathItem) ResolveReferences(root string) (*yaml.Node, error) {
+	return m.resolveReferences(root, newRefState())
+}
+
+func (m *PathItem) resolveReferences(root string, state *refState) (*yaml.Node, error) {
 	errors := make([]error, 0)
 	if m.XRef != "" {
+		ref := m.XRef
+		if state.seen[ref] {
+			return nil, compiler.NewError(nil, fmt.Sprintf("circular $ref: %s", ref))
+		}
+		state.count++
+		if state.count > maxRefExpansions {
+			return nil, compiler.NewError(nil, fmt.Sprintf("exceeded maximum $ref expansions (%d) at %s", maxRefExpansions, ref))
+		}
+		state.seen[ref] = true
+		defer delete(state.seen, ref)
 		info, err := compiler.ReadInfoForRef(root, m.XRef)
 		if err != nil {
 			return nil, err
@@ -6083,55 +6124,55 @@ func (m *PathItem) ResolveReferences(root string) (*yaml.Node, error) {
 			replacement, err := NewPathItem(info, nil)
 			if err == nil {
 				*m = *replacement
-				return m.ResolveReferences(root)
+				return m.resolveReferences(root, state)
 			}
 		}
 		return info, nil
 	}
 	if m.Get != nil {
-		_, err := m.Get.ResolveReferences(root)
+		_, err := m.Get.resolveReferences(root, state)
 		if err != nil {
 			errors = append(errors, err)
 		}
 	}
 	if m.Put != nil {
-		_, err := m.Put.ResolveReferences(root)
+		_, err := m.Put.resolveReferences(root, state)
 		if err != nil {
 			errors = append(errors, err)
 		}
 	}
 	if m.Post != nil {
-		_, err := m.Post.ResolveReferences(root)
+		_, err := m.Post.resolveReferences(root, state)
 		if err != nil {
 			errors = append(errors, err)
 		}
 	}
 	if m.Delete != nil {
-		_, err := m.Delete.ResolveReferences(root)
+		_, err := m.Delete.resolveReferences(root, state)
 		if err != nil {
 			errors = append(errors, err)
 		}
 	}
 	if m.Options != nil {
-		_, err := m.Options.ResolveReferences(root)
+		_, err := m.Options.resolveReferences(root, state)
 		if err != nil {
 			errors = append(errors, err)
 		}
 	}
 	if m.Head != nil {
-		_, err := m.Head.ResolveReferences(root)
+		_, err := m.Head.resolveReferences(root, state)
 		if err != nil {
 			errors = append(errors, err)
 		}
 	}
 	if m.Patch != nil {
-		_, err := m.Patch.ResolveReferences(root)
+		_, err := m.Patch.resolveReferences(root, state)
 		if err != nil {
 			errors = append(errors, err)
 		}
 	}
 	if m.Trace != nil {
-		_, err := m.Trace.ResolveReferences(root)
+		_, err := m.Trace.resolveReferences(root, state)
 		if err != nil {
 			errors = append(errors, err)
 		}
@@ -6201,8 +6242,22 @@ func (m *Properties) ResolveReferences(root string) (*yaml.Node, error) {
 
 // ResolveReferences resolves references found inside Reference objects.
 func (m *Reference) ResolveReferences(root string) (*yaml.Node, error) {
+	return m.resolveReferences(root, newRefState())
+}
+
+func (m *Reference) resolveReferences(root string, state *refState) (*yaml.Node, error) {
 	errors := make([]error, 0)
 	if m.XRef != "" {
+		ref := m.XRef
+		if state.seen[ref] {
+			return nil, compiler.NewError(nil, fmt.Sprintf("circular $ref: %s", ref))
+		}
+		state.count++
+		if state.count > maxRefExpansions {
+			return nil, compiler.NewError(nil, fmt.Sprintf("exceeded maximum $ref expansions (%d) at %s", maxRefExpansions, ref))
+		}
+		state.seen[ref] = true
+		defer delete(state.seen, ref)
 		info, err := compiler.ReadInfoForRef(root, m.XRef)
 		if err != nil {
 			return nil, err
@@ -6211,7 +6266,7 @@ func (m *Reference) ResolveReferences(root string) (*yaml.Node, error) {
 			replacement, err := NewReference(info, nil)
 			if err == nil {
 				*m = *replacement
-				return m.ResolveReferences(root)
+				return m.resolveReferences(root, state)
 			}
 		}
 		return info, nil
@@ -8631,3 +8686,14 @@ var (
 	pattern2 = regexp.MustCompile("^/")
 	pattern3 = regexp.MustCompile("^([0-9X]{3})$")
 )
+
+const maxRefExpansions = 10000
+
+type refState struct {
+	seen  map[string]bool
+	count int
+}
+
+func newRefState() *refState {
+	return &refState{seen: make(map[string]bool)}
+}
