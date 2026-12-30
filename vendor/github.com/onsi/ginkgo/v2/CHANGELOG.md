@@ -6,6 +6,17 @@
 
 ### Maintenance
 
+## 2.40.5
+
+### Fixes
+- `--coverpkg` resolves `.`, `..` and paths that start with `../` from the directory you run `ginkgo` in, as it already did for `./` and as `go test` does.  `--coverpkg=.` used to measure each suite's own package: use `--cover` for that.  Thanks @eduardo-afonsojr! (#1736, #1738)
+- `--teamcity-report` creates the report's directory when it does not exist, as the other report flags do, instead of failing the run and losing the report.  Thanks @Mohanad49! (#1740, #1741)
+- A `DescribeTable` with no body function now says so, with its location, instead of panicking.  That includes a table with no entries, which used to pass silently.  Thanks @eduardo-afonsojr! (#1737, #1739)
+- `PDescribe` and other pending containers with no body function now give the same error as `Describe`, instead of a misleading panic.
+
+### Maintenance
+- Ginkgo requires Gomega v1.47.6 or later, tparse v0.20.1 or later, and a newer `google/pprof`.
+
 ## 2.40.4
 
 ### Fixes
