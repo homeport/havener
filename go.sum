@@ -159,8 +159,8 @@ github.com/mxk/go-flowrate v0.0.0-20140419014527-cca7078d478f h1:y5//uYreIhSUg3J
 github.com/mxk/go-flowrate v0.0.0-20140419014527-cca7078d478f/go.mod h1:ZdcZmHo+o7JKHSa8/e818NopupXU1YMK5fe1lsApnBw=
 github.com/olekukonko/tablewriter v0.0.5 h1:P2Ga83D34wi1o9J6Wh1mRuqd4mF/x/lgBS7N7AbDhec=
 github.com/olekukonko/tablewriter v0.0.5/go.mod h1:hPp6KlRPjbx+hW8ykQs1w3UBbZlj6HuIJcUGPhkA7kY=
-github.com/onsi/ginkgo/v2 v2.41.0 h1:yGlzbOLmZEn9M3lxWpwQOkZnji4O/6Qldo8NrCrpmi8=
-github.com/onsi/ginkgo/v2 v2.41.0/go.mod h1:iPDVU2gqT8djuVgG+GquGEsTAuF9ox3MfmsnDGq5gGI=
+github.com/onsi/ginkgo/v2 v2.41.1 h1:CQ8o/1LVTyrN8IR4ZZs3+vuRZjRIwUoDClSzIsiTyPM=
+github.com/onsi/ginkgo/v2 v2.41.1/go.mod h1:BZCWBtZw35HjZ8vMFBJt39PgJuI5x/iPswEOAml7B8c=
 github.com/onsi/gomega v1.47.7 h1:HjApQ2wH9E41av2yTb0EHern7pXjRtAWPCmp7Psrn7E=
 github.com/onsi/gomega v1.47.7/go.mod h1:4Obpi9NPz1QxHveHaY8+wUxW+5An5lgbxY7TVkGbiMY=
 github.com/pelletier/go-toml/v2 v2.4.3 h1:GTRvJQutkOSftxIFD5xw9aepkYNuPWmVJpffdDPYVpY=
