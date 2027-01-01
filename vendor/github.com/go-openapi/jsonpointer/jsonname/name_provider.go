@@ -5,7 +5,6 @@ package jsonname
 
 import (
 	"reflect"
-	"strings"
 	"sync"
 )
 
@@ -17,6 +16,15 @@ var _ providerIface = (*NameProvider)(nil)
 // NameProvider represents an object capable of translating from go property names to json property
 // names.
 //
+// Rules:
+//
+//   - only exported fields with a non-empty json tag are considered;
+//   - a field with "-" as its json name is ignored, including when the tag has options, as in `json:"-,"`;
+//   - a field with a tag that only has options, such as `json:",omitempty"`, keeps its Go name as json name;
+//   - an exported anonymous struct field has its fields promoted into the parent, and its own json tag is ignored;
+//   - conflicts are resolved like in [encoding/json]: a shallower field wins over a deeper one; at equal depth, a
+//     conflict discards all conflicting fields unless exactly one has an explicit json name.
+//
 // This type is thread-safe.
 //
 // See [github.com/go-openapi/jsonpointer.Pointer] for an example.
@@ -25,90 +33,12 @@ type NameProvider struct {
 	index map[reflect.Type]nameIndex
 }
 
-type nameIndex struct {
-	jsonNames map[string]string
-	goNames   map[string]string
-}
-
 // NewNameProvider creates a new name provider.
 func NewNameProvider() *NameProvider {
 	return &NameProvider{
 		lock:  &sync.Mutex{},
 		index: make(map[reflect.Type]nameIndex),
 	}
-}
-
-func buildnameIndex(tpe reflect.Type, idx, reverseIdx map[string]string) {
-	for targetDes := range tpe.Fields() {
-
-		if targetDes.PkgPath != "" { // unexported
-			continue
-		}
-
-		if targetDes.Anonymous { // walk embedded structures tree down first
-			// An embedded field is not necessarily a struct: it may be a pointer to a struct, or a named
-			// non-struct type (e.g. an embedded named slice or map). Only struct shapes carry promoted
-			// fields worth indexing; anything else contributes no json name and must not be walked.
-			if embedded := structTypeOf(targetDes.Type); embedded != nil {
-				buildnameIndex(embedded, idx, reverseIdx)
-			}
-
-			continue
-		}
-
-		if tag := targetDes.Tag.Get("json"); tag != "" {
-
-			parts := strings.Split(tag, ",")
-			if len(parts) == 0 {
-				continue
-			}
-
-			nm := parts[0]
-			if nm == "-" {
-				continue
-			}
-			if nm == "" { // empty string means we want to use the Go name
-				nm = targetDes.Name
-			}
-
-			idx[nm] = targetDes.Name
-			reverseIdx[targetDes.Name] = nm
-		}
-	}
-}
-
-func newNameIndex(tpe reflect.Type) nameIndex {
-	tpe = structTypeOf(tpe)
-	if tpe == nil {
-		// only struct shapes carry json names: anything else indexes to nothing.
-		return nameIndex{jsonNames: map[string]string{}, goNames: map[string]string{}}
-	}
-
-	idx := make(map[string]string, tpe.NumField())
-	reverseIdx := make(map[string]string, tpe.NumField())
-
-	buildnameIndex(tpe, idx, reverseIdx)
-	return nameIndex{jsonNames: idx, goNames: reverseIdx}
-}
-
-// structTypeOf reduces tpe to the struct type it designates, dereferencing a pointer type.
-//
-// It returns nil when tpe is nil or does not designate a struct, so that callers may treat
-// "nothing to index here" uniformly instead of panicking in [reflect.Type.NumField].
-func structTypeOf(tpe reflect.Type) reflect.Type {
-	if tpe == nil {
-		return nil
-	}
-
-	if tpe.Kind() == reflect.Pointer {
-		tpe = tpe.Elem()
-	}
-
-	if tpe.Kind() != reflect.Struct {
-		return nil
-	}
-
-	return tpe
 }
 
 // typeOfSubject returns the type of a document subject, dereferencing pointers.
@@ -142,6 +72,9 @@ func (n *NameProvider) GetJSONNames(subject any) []string {
 }
 
 // GetJSONName gets the json name for a go property name.
+//
+// When several fields share this go name, it returns the json name of the shallowest one, then of the first one
+// declared.
 func (n *NameProvider) GetJSONName(subject any, name string) (string, bool) {
 	tpe := typeOfSubject(subject)
 	return n.GetJSONNameForType(tpe, name)
@@ -177,8 +110,24 @@ func (n *NameProvider) GetGoNameForType(tpe reflect.Type, name string) (string, 
 	return nme, ok
 }
 
+// GetFieldIndexForType gets the index path of the field for a given type for a json property name.
+//
+// The path follows the conventions of [reflect.Value.FieldByIndex]. Callers must not modify it.
+func (n *NameProvider) GetFieldIndexForType(tpe reflect.Type, name string) ([]int, bool) {
+	n.lock.Lock()
+	defer n.lock.Unlock()
+
+	names, ok := n.index[tpe]
+	if !ok {
+		names = n.makeNameIndex(tpe)
+	}
+	index, ok := names.indexes[name]
+
+	return index, ok
+}
+
 func (n *NameProvider) makeNameIndex(tpe reflect.Type) nameIndex {
-	names := newNameIndex(tpe)
+	names := buildNameIndex(structTypeOf(tpe), taggedFieldRule)
 	n.index[tpe] = names
 	return names
 }

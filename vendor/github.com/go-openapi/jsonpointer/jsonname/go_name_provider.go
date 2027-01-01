@@ -5,7 +5,6 @@ package jsonname
 
 import (
 	"reflect"
-	"strings"
 	"sync"
 )
 
@@ -58,6 +57,9 @@ func (n *GoNameProvider) GetJSONNames(subject any) []string {
 }
 
 // GetJSONName gets the json name for a go property name.
+//
+// When several fields share this go name, it returns the json name of the shallowest one, then of the first one
+// declared.
 func (n *GoNameProvider) GetJSONName(subject any, name string) (string, bool) {
 	tpe := typeOfSubject(subject)
 
@@ -93,196 +95,25 @@ func (n *GoNameProvider) GetGoNameForType(tpe reflect.Type, name string) (string
 	return nme, ok
 }
 
+// GetFieldIndexForType gets the index path of the field for a given type for a json property name.
+//
+// The path follows the conventions of [reflect.Value.FieldByIndex]. Callers must not modify it.
+func (n *GoNameProvider) GetFieldIndexForType(tpe reflect.Type, name string) ([]int, bool) {
+	n.lock.Lock()
+	defer n.lock.Unlock()
+
+	index, ok := n.nameIndexFor(tpe).indexes[name]
+
+	return index, ok
+}
+
 func (n *GoNameProvider) nameIndexFor(tpe reflect.Type) nameIndex {
 	if names, ok := n.index[tpe]; ok {
 		return names
 	}
 
-	names := buildGoNameIndex(tpe)
+	names := buildNameIndex(tpe, goFieldRule)
 	n.index[tpe] = names
 
 	return names
-}
-
-// fieldEntry captures a candidate field discovered while walking a struct along with the
-// indirection path from the root type (used to resolve conflicts by depth in the same way
-// encoding/json does).
-type fieldEntry struct {
-	goName   string
-	jsonName string
-	index    []int
-	tagged   bool
-}
-
-func buildGoNameIndex(tpe reflect.Type) nameIndex {
-	fields := collectGoFields(tpe)
-
-	idx := make(map[string]string, len(fields))
-	reverseIdx := make(map[string]string, len(fields))
-	for _, f := range fields {
-		idx[f.jsonName] = f.goName
-		reverseIdx[f.goName] = f.jsonName
-	}
-
-	return nameIndex{jsonNames: idx, goNames: reverseIdx}
-}
-
-// collectGoFields walks tpe breadth-first along anonymous struct fields,
-// reproducing the field selection performed by encoding/json.typeFields.
-//
-//nolint:gocognit // everything is inlined to help the compiler determine what escapes and what doesn't
-func collectGoFields(tpe reflect.Type) []fieldEntry {
-	if tpe == nil || tpe.Kind() != reflect.Struct {
-		return nil
-	}
-
-	type queued struct {
-		typ   reflect.Type
-		index []int
-	}
-
-	current := []queued{}
-	next := []queued{{typ: tpe}}
-	visited := map[reflect.Type]bool{tpe: true}
-
-	var (
-		candidates []fieldEntry
-		count      = map[string]int{}
-		nextCount  = map[string]int{}
-	)
-
-	for len(next) > 0 {
-		current, next = next, current[:0]
-		count, nextCount = nextCount, count
-		for k := range nextCount {
-			delete(nextCount, k)
-		}
-
-		for _, q := range current {
-			for i := range q.typ.NumField() {
-				sf := q.typ.Field(i)
-
-				if sf.Anonymous {
-					ft := sf.Type
-					if ft.Kind() == reflect.Pointer {
-						ft = ft.Elem()
-					}
-					if !sf.IsExported() && ft.Kind() != reflect.Struct {
-						continue
-					}
-				} else if !sf.IsExported() {
-					continue
-				}
-
-				tag := sf.Tag.Get("json")
-				if tag == "-" {
-					continue
-				}
-				jsonName, _ := parseJSONTag(tag)
-				tagged := jsonName != ""
-
-				ft := sf.Type
-				if ft.Kind() == reflect.Pointer {
-					ft = ft.Elem()
-				}
-
-				if sf.Anonymous && ft.Kind() == reflect.Struct && !tagged {
-					if visited[ft] {
-						continue
-					}
-					visited[ft] = true
-
-					index := make([]int, len(q.index)+1)
-					copy(index, q.index)
-					index[len(q.index)] = i
-					next = append(next, queued{typ: ft, index: index})
-
-					continue
-				}
-
-				name := jsonName
-				if name == "" {
-					name = sf.Name
-				}
-
-				index := make([]int, len(q.index)+1)
-				copy(index, q.index)
-				index[len(q.index)] = i
-
-				candidates = append(candidates, fieldEntry{
-					goName:   sf.Name,
-					jsonName: name,
-					index:    index,
-					tagged:   tagged,
-				})
-				nextCount[name]++
-			}
-		}
-	}
-
-	return dominantFields(candidates)
-}
-
-// dominantFields applies the Go encoding/json conflict resolution rules: at each JSON name, the
-// shallowest field wins; at equal depth, a uniquely tagged candidate wins; otherwise all candidates
-// for that name are dropped.
-func dominantFields(candidates []fieldEntry) []fieldEntry {
-	byName := make(map[string][]fieldEntry, len(candidates))
-	for _, c := range candidates {
-		byName[c.jsonName] = append(byName[c.jsonName], c)
-	}
-
-	out := make([]fieldEntry, 0, len(byName))
-	for _, group := range byName {
-		if len(group) == 1 {
-			out = append(out, group[0])
-
-			continue
-		}
-
-		minDepth := len(group[0].index)
-		for _, c := range group[1:] {
-			if len(c.index) < minDepth {
-				minDepth = len(c.index)
-			}
-		}
-
-		var shallow []fieldEntry
-		for _, c := range group {
-			if len(c.index) == minDepth {
-				shallow = append(shallow, c)
-			}
-		}
-
-		if len(shallow) == 1 {
-			out = append(out, shallow[0])
-
-			continue
-		}
-
-		var tagged []fieldEntry
-		for _, c := range shallow {
-			if c.tagged {
-				tagged = append(tagged, c)
-			}
-		}
-		if len(tagged) == 1 {
-			out = append(out, tagged[0])
-		}
-	}
-
-	return out
-}
-
-// parseJSONTag returns the name component of a json struct tag and whether it carried any non-name
-// option (kept for future-proofing, e.g. "omitempty").
-func parseJSONTag(tag string) (string, string) {
-	if tag == "" {
-		return "", ""
-	}
-	if before, after, ok := strings.Cut(tag, ","); ok {
-		return before, after
-	}
-
-	return tag, ""
 }

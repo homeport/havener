@@ -48,3 +48,25 @@ type NameProvider interface {
 	// GetGoNameForType gets the go name for a given type for a json property name
 	GetGoNameForType(tpe reflect.Type, name string) (string, bool)
 }
+
+// FieldIndexProvider is an optional extension of [NameProvider] that locates a field by its index path.
+//
+// A go name does not always identify a field: a struct and a struct it embeds may both declare a field X, under
+// different json names. The index path tells them apart.
+//
+// With a plain [NameProvider], [Pointer] looks up the go name with the go promotion rules. It then resolves both json
+// names to the shallowest X, and returns an error when several X share the shallowest depth.
+//
+// Both providers from [github.com/go-openapi/jsonpointer/jsonname] implement this interface.
+//
+// [Pointer] ignores the index path when it leads to a field with another name than the one returned by
+// [NameProvider.GetGoNameForType]. A type that embeds one of these providers may therefore override
+// [NameProvider.GetGoNameForType] alone.
+type FieldIndexProvider interface {
+	NameProvider
+
+	// GetFieldIndexForType gets the index path of the field for a given type for a json property name.
+	//
+	// The path follows the conventions of [reflect.Value.FieldByIndex]. Callers must not modify it.
+	GetFieldIndexForType(tpe reflect.Type, name string) ([]int, bool)
+}
