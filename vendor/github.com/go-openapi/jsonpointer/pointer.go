@@ -368,11 +368,7 @@ func rebindChild(node any, decodedToken string, newChild any, nameProvider NameP
 
 	switch rValue.Kind() {
 	case reflect.Struct:
-		nm, ok := nameProvider.GetGoNameForType(rValue.Type(), decodedToken)
-		if !ok {
-			return node, fmt.Errorf("object has no field %q: %w", decodedToken, ErrPointer)
-		}
-		fld, err := fieldByName(rValue, nm)
+		fld, _, err := fieldForToken(rValue, decodedToken, nameProvider)
 		if err != nil {
 			return node, err
 		}
@@ -458,12 +454,7 @@ func (p *Pointer) resolveNodeForToken(node any, decodedToken string, nameProvide
 
 	switch kind {
 	case reflect.Struct:
-		nm, ok := nameProvider.GetGoNameForType(rValue.Type(), decodedToken)
-		if !ok {
-			return nil, fmt.Errorf("object has no field %q: %w", decodedToken, ErrPointer)
-		}
-
-		fld, err := fieldByName(rValue, nm)
+		fld, _, err := fieldForToken(rValue, decodedToken, nameProvider)
 		if err != nil {
 			return nil, err
 		}
@@ -527,23 +518,64 @@ func isNilableKind(kind reflect.Kind) bool {
 	}
 }
 
-// fieldByName resolves a (possibly promoted) struct field by its go name.
+// fieldForToken resolves the struct field addressed by a reference token, and returns it with its go name.
 //
-// Unlike [reflect.Value.FieldByName], it reports an error instead of panicking when the field is
-// promoted through a nil embedded pointer: the field exists on the type, but there is no value to
-// reach it through.
-func fieldByName(rValue reflect.Value, nm string) (reflect.Value, error) {
-	sf, ok := rValue.Type().FieldByName(nm)
+// It follows the index path from a [FieldIndexProvider], and looks up the go name with any other [NameProvider].
+//
+// Unlike [reflect.Value.FieldByName], it returns an error instead of panicking when the field is promoted through a
+// nil embedded pointer: the field exists on the type, but there is no value to reach it through.
+func fieldForToken(rValue reflect.Value, decodedToken string, nameProvider NameProvider) (reflect.Value, string, error) {
+	tpe := rValue.Type()
+	nm, ok := nameProvider.GetGoNameForType(tpe, decodedToken)
 	if !ok {
-		return reflect.Value{}, errNoField(nm)
+		return reflect.Value{}, "", errNoField(decodedToken)
 	}
 
-	fld, err := rValue.FieldByIndexErr(sf.Index)
+	index, ok := fieldIndexForToken(tpe, decodedToken, nm, nameProvider)
+	if !ok {
+		sf, found := tpe.FieldByName(nm)
+		if !found {
+			return reflect.Value{}, nm, errNoField(nm)
+		}
+		index = sf.Index
+	}
+
+	fld, err := rValue.FieldByIndexErr(index)
 	if err != nil {
-		return reflect.Value{}, errUnreachableField(nm, err)
+		return reflect.Value{}, nm, errUnreachableField(nm, err)
 	}
 
-	return fld, nil
+	return fld, nm, nil
+}
+
+// fieldIndexForToken returns the index path from a [FieldIndexProvider], provided it leads to a field named goName.
+//
+// The names differ when a type embeds a [FieldIndexProvider] and overrides GetGoNameForType only: the override wins.
+func fieldIndexForToken(tpe reflect.Type, decodedToken, goName string, nameProvider NameProvider) ([]int, bool) {
+	provider, ok := nameProvider.(FieldIndexProvider)
+	if !ok {
+		return nil, false
+	}
+
+	index, ok := provider.GetFieldIndexForType(tpe, decodedToken)
+	if !ok || len(index) == 0 {
+		return nil, false
+	}
+
+	// Check every step: a custom provider may return a path that does not exist on tpe.
+	var name string
+	for depth, i := range index {
+		if depth > 0 && tpe.Kind() == reflect.Pointer {
+			tpe = tpe.Elem()
+		}
+		if tpe.Kind() != reflect.Struct || i < 0 || i >= tpe.NumField() {
+			return nil, false
+		}
+		sf := tpe.Field(i)
+		name, tpe = sf.Name, sf.Type
+	}
+
+	return index, name == goName
 }
 
 // mapKeyValue converts a reference token into a value usable as a key of mapType.
@@ -637,12 +669,7 @@ func getSingleImpl(node any, decodedToken string, nameProvider NameProvider) (an
 
 	switch kind {
 	case reflect.Struct:
-		nm, ok := nameProvider.GetGoNameForType(rValue.Type(), decodedToken)
-		if !ok {
-			return nil, kind, fmt.Errorf("object has no field %q: %w", decodedToken, ErrPointer)
-		}
-
-		fld, err := fieldByName(rValue, nm)
+		fld, _, err := fieldForToken(rValue, decodedToken, nameProvider)
 		if err != nil {
 			return nil, kind, err
 		}
@@ -697,12 +724,7 @@ func setSingleImpl(node, data any, decodedToken string, nameProvider NameProvide
 
 	switch rValue.Kind() {
 	case reflect.Struct:
-		nm, ok := nameProvider.GetGoNameForType(rValue.Type(), decodedToken)
-		if !ok {
-			return node, errNoField(decodedToken)
-		}
-
-		fld, err := fieldByName(rValue, nm)
+		fld, nm, err := fieldForToken(rValue, decodedToken, nameProvider)
 		if err != nil {
 			return node, err
 		}

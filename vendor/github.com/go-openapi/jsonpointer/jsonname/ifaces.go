@@ -9,8 +9,9 @@ import "reflect"
 // expected to satisfy.
 //
 // It mirrors the interface declared by the main consumer of this module:
-// [github.com/go-openapi/jsonpointer.NameProvider].
+// [github.com/go-openapi/jsonpointer.FieldIndexProvider].
 type providerIface interface {
 	GetGoName(subject any, name string) (string, bool)
 	GetGoNameForType(tpe reflect.Type, name string) (string, bool)
+	GetFieldIndexForType(tpe reflect.Type, name string) ([]int, bool)
 }

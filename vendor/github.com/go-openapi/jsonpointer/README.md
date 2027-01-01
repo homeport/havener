@@ -109,7 +109,8 @@ on top of which it has been built.
 * [RFC6901][RFC6901] is now fully supported, including trailing "-" semantics for arrays (for `Set` operations).
 * Default behavior: JSON name detection in go `struct`s
    - Unlike go standard marshaling, untagged fields do not default to the go field name and are ignored.
-   - anonymous fields are not traversed if untagged
+   - the fields of an exported embedded struct are promoted, and its own json tag is ignored
+   - unexported embedded structs are ignored
    - the above limitations may be overcome by calling `UseGoNameProvider()` at initialization time.
    - alternatively, users may inject the desired custom behavior for naming fields as an option.
 
